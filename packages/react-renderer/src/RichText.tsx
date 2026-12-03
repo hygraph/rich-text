@@ -44,6 +44,22 @@ function RenderNode({
   }
 
   if (isElement(node)) {
+    if (
+      node.type === 'list-item' &&
+      parent &&
+      isElement(parent) &&
+      parent.type === 'list-item-child'
+    ) {
+      return (
+        <RenderElements
+          content={node.children as ElementNode[]}
+          renderers={renderers}
+          references={references}
+          parent={node}
+        />
+      );
+    }
+
     return (
       <RenderElement
         element={node}
