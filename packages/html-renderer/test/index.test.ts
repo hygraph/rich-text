@@ -49,15 +49,7 @@ describe('@graphcms/rich-text-html-renderer', () => {
   it('should not render elements if received a object with empty children', () => {
     const html = astToHtmlString({ content: emptyContent });
 
-    expect(html).toEqual(`<h2>
-    <a href="https://hygraph.com" target="_self"     >
-      Testing Link
-    </a>
-  </h2><h2>
-    <a href="https://hygraph.com" target="_self"     >
-      Link
-    </a>
-   2</h2><table><tbody><tr><td><p>Row 1 - Col 1</p></td><td><p>Row 1 - Col 2</p></td></tr></tbody></table>`);
+    expect(html).toEqual(`<h2><a href="https://hygraph.com" target="_self"     >Testing Link</a></h2><h2><a href="https://hygraph.com" target="_self"     >Link</a> 2</h2><table><tbody><tr><td><p>Row 1 - Col 1</p></td><td><p>Row 1 - Col 2</p></td></tr></tbody></table>`);
   });
 
   it('should render a table', () => {
@@ -115,6 +107,27 @@ describe('@graphcms/rich-text-html-renderer', () => {
     );
   });
 
+  it('keeps links inline without inserting whitespace around the text', () => {
+    const content: RichTextContent = [
+      {
+        type: 'paragraph',
+        children: [
+          { text: 'See ' },
+          {
+            type: 'link',
+            href: 'https://hygraph.com',
+            children: [{ text: 'the docs' }],
+          },
+          { text: '.' },
+        ],
+      },
+    ];
+
+    expect(astToHtmlString({ content })).toMatch(
+      /^<p>See <a [^>]*>the docs<\/a>\.<\/p>$/
+    );
+  });
+
   it('renders link', () => {
     const linkContent: RichTextContent = [
       {
@@ -135,11 +148,7 @@ describe('@graphcms/rich-text-html-renderer', () => {
 
     const html = astToHtmlString({ content: linkContent });
 
-    expect(html).toEqual(`
-    <a href="https://hygraph.com" target="_blank" class="text-white" rel="noreferrer" title="Hygraph website" id="test" rel="noreferrer">
-      Hygraph
-    </a>
-  `);
+    expect(html).toEqual(`<a href="https://hygraph.com" target="_blank" class="text-white" rel="noreferrer" title="Hygraph website" id="test" rel="noreferrer">Hygraph</a>`);
   });
 
   it('renders iframe', () => {
